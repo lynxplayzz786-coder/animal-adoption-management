@@ -1,0 +1,143 @@
+{% extends "base_public.html" %}
+{% block title %}My Adoptions Portal — PawsHome{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--ph-deep-teal);">Welcome, {{ current_user.full_name }}</h1>
+      <p class="text-muted mb-0">Track your adoption applications, scheduled shelter visits, and saved companions.</p>
+    </div>
+    <a href="{{ url_for('public.catalog') }}" class="btn btn-coral px-4">
+      <i class="bi bi-search-heart me-1"></i>Browse More Pets
+    </a>
+  </div>
+
+  <!-- Summary Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="ph-card p-3">
+        <div class="small text-muted">Total Applications</div>
+        <div class="h3 fw-bold mb-0" style="color: var(--ph-deep-teal);">{{ counts.total }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="ph-card p-3">
+        <div class="small text-muted">Pending Review</div>
+        <div class="h3 fw-bold mb-0" style="color: var(--ph-amber);">{{ counts.pending }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="ph-card p-3">
+        <div class="small text-muted">Visits Scheduled</div>
+        <div class="h3 fw-bold mb-0" style="color: var(--ph-teal);">{{ counts.approved }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="ph-card p-3">
+        <div class="small text-muted">Saved Favorites</div>
+        <div class="h3 fw-bold mb-0" style="color: var(--ph-coral);">{{ counts.favorites }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Applications -->
+  <h2 class="h5 fw-bold mb-3" style="color: var(--ph-deep-teal);">My Adoption Applications</h2>
+  {% if requests_list %}
+    <div class="row g-3 mb-5">
+      {% for req in requests_list %}
+        <div class="col-lg-6">
+          <div class="ph-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex gap-3 align-items-start mb-3">
+              <img src="{{ url_for('static', filename=req.animal.photo_path) }}" alt="{{ req.animal.name }}" class="rounded-3" style="width: 78px; height: 78px; object-fit: cover;">
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div>
+                    <span class="small fw-semibold text-muted">{{ req.request_ref }}</span>
+                    <h3 class="h5 fw-bold mb-0">
+                      <a href="{{ url_for('public.pet_detail', animal_id=req.animal.id) }}" class="text-decoration-none" style="color: var(--ph-deep-teal);">{{ req.animal.name }}</a>
+                    </h3>
+                    <div class="small text-muted">{{ req.animal.species }} &middot; {{ req.animal.breed }} &middot; {{ req.animal.shelter_branch }}</div>
+                  </div>
+                  <span class="ph-status-pill status-{{ req.status|lower }}">{{ req.status }}</span>
+                </div>
+              </div>
+            </div>
+
+            {% if req.status not in ['Rejected', 'Cancelled'] %}
+              <div class="ph-stepper my-2 py-2 px-2 rounded-3" style="background: var(--ph-sand);">
+                {% set labels = ['Submitted', 'Reviewed', 'Visit Scheduled', 'Adopted'] %}
+                {% for lbl in labels %}
+                  {% set idx = loop.index %}
+                  <div class="ph-step {% if req.step_index > idx %}done{% elif req.step_index == idx %}current{% endif %}">
+                    <div class="ph-step-dot">{{ idx }}</div>
+                    <div class="small" style="font-size: 0.72rem;">{{ lbl }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="small mt-2">
+              <div><strong>Preferred Date:</strong> {{ req.preferred_visit_date.strftime('%d %b %Y') }} &middot; <strong>Home:</strong> {{ req.residence_type }}</div>
+              {% if req.visit_slot %}
+                <div class="mt-1 text-success fw-semibold">
+                  <i class="bi bi-calendar-check me-1"></i>Assigned Visit Slot: {{ req.visit_slot }} at {{ req.animal.shelter_branch }}
+                </div>
+              {% endif %}
+              {% if req.admin_remarks %}
+                <div class="mt-2 p-2 rounded-3 {% if req.status == 'Rejected' %}bg-danger-subtle text-danger-emphasis{% else %}bg-light text-dark{% endif %}">
+                  <strong>Shelter Remarks:</strong> {{ req.admin_remarks }}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
+              <span class="small text-muted">Submitted {{ req.created_at.strftime('%d %b %Y') }}</span>
+              {% if req.status == 'Pending' %}
+                <form method="post" action="{{ url_for('adopter.cancel_request', req_id=req.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="return confirm('Withdraw this pending adoption application?')">
+                    Cancel Request
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="ph-card p-4 text-center text-muted mb-5">
+      You have not submitted any adoption applications yet. <a href="{{ url_for('public.catalog') }}" class="fw-semibold">Find a pet to adopt</a>.
+    </div>
+  {% endif %}
+
+  <!-- Favorites -->
+  <h2 class="h5 fw-bold mb-3" style="color: var(--ph-deep-teal);">Saved Favorite Pets</h2>
+  {% if favorites %}
+    <div class="row g-3">
+      {% for fav in favorites %}
+        {% set pet = fav.animal %}
+        <div class="col-md-6 col-lg-4">
+          <div class="ph-card p-3 d-flex align-items-center gap-3">
+            <img src="{{ url_for('static', filename=pet.photo_path) }}" alt="{{ pet.name }}" class="rounded-3" style="width: 72px; height: 72px; object-fit: cover;">
+            <div class="flex-grow-1">
+              <div class="fw-bold" style="color: var(--ph-deep-teal);">{{ pet.name }}</div>
+              <div class="small text-muted">{{ pet.breed }} &middot; {{ pet.status }}</div>
+              <div class="mt-1 d-flex gap-2">
+                <a href="{{ url_for('public.pet_detail', animal_id=pet.id) }}" class="btn btn-xs btn-sm btn-teal py-0 px-2">View</a>
+                <form method="post" action="{{ url_for('adopter.toggle_favorite', animal_id=pet.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next" value="{{ url_for('adopter.dashboard') }}">
+                  <button type="submit" class="btn btn-sm btn-light border py-0 px-2 rounded-pill">Remove</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="ph-card p-4 text-center text-muted">Tap the heart button on any pet card to save favorites here.</div>
+  {% endif %}
+</div>
+{% endblock %}

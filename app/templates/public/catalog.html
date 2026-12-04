@@ -1,0 +1,137 @@
+{% extends "base_public.html" %}
+{% block title %}Browse Adoptable Pets — PawsHome{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--ph-deep-teal);">Find Your New Companion</h1>
+      <p class="text-muted mb-0">Showing {{ pagination.total }} matching pet(s) across our Punjab shelter network.</p>
+    </div>
+    {% if active_filters %}
+      <a href="{{ url_for('public.catalog') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+        <i class="bi bi-x-circle me-1"></i>Clear All Filters
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <form method="get" action="{{ url_for('public.catalog') }}" class="ph-card p-3 sticky-lg-top" style="top: 84px;">
+        <h2 class="h6 fw-bold mb-3" style="color: var(--ph-deep-teal);">
+          <i class="bi bi-sliders me-1" style="color: var(--ph-coral);"></i>Filter Pets
+        </h2>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Keyword</label>
+          <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Name, breed, code...">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Species</label>
+          <select name="species" class="form-select form-select-sm">
+            <option value="">All Species</option>
+            {% for sp in species_choices %}
+              <option value="{{ sp }}" {% if filters.species == sp %}selected{% endif %}>{{ sp }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Gender</label>
+          <select name="gender" class="form-select form-select-sm">
+            <option value="">Any Gender</option>
+            <option value="Male" {% if filters.gender == 'Male' %}selected{% endif %}>Male</option>
+            <option value="Female" {% if filters.gender == 'Female' %}selected{% endif %}>Female</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Age Group</label>
+          <select name="age_group" class="form-select form-select-sm">
+            <option value="">All Ages</option>
+            {% for ag in age_groups %}
+              <option value="{{ ag }}" {% if filters.age_group == ag %}selected{% endif %}>{{ ag }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Size</label>
+          <select name="size" class="form-select form-select-sm">
+            <option value="">Any Size</option>
+            {% for sz in size_choices %}
+              <option value="{{ sz }}" {% if filters.size == sz %}selected{% endif %}>{{ sz }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Vaccination Status</label>
+          <select name="vaccination_status" class="form-select form-select-sm">
+            <option value="">Any Status</option>
+            {% for vs in vaccination_statuses %}
+              <option value="{{ vs }}" {% if filters.vaccination_status == vs %}selected{% endif %}>{{ vs }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Adoption Status</label>
+          <select name="status" class="form-select form-select-sm">
+            <option value="">All Statuses</option>
+            {% for st in animal_statuses %}
+              <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-coral btn-sm py-2">Apply Filters</button>
+          <a href="{{ url_for('public.catalog') }}" class="btn btn-light border btn-sm rounded-pill">Reset</a>
+        </div>
+      </form>
+    </aside>
+
+    <div class="col-lg-9">
+      {% if pets %}
+        <div class="row g-4">
+          {% for pet in pets %}
+            <div class="col-md-6 col-xl-4">
+              {% include "public/_pet_card.html" %}
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if pagination.pages > 1 %}
+          <nav aria-label="Pet catalog pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+              <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('public.catalog', page=pagination.prev_num, **active_filters) if pagination.has_prev else '#' }}">Previous</a>
+              </li>
+              {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if p %}
+                  <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('public.catalog', page=p, **active_filters) }}">{{ p }}</a>
+                  </li>
+                {% else %}
+                  <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                {% endif %}
+              {% endfor %}
+              <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('public.catalog', page=pagination.next_num, **active_filters) if pagination.has_next else '#' }}">Next</a>
+              </li>
+            </ul>
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="ph-card p-5 text-center">
+          <i class="bi bi-search fs-1 text-muted"></i>
+          <h2 class="h5 fw-bold mt-3">No pets match those filters</h2>
+          <p class="text-muted">Try widening your species, age group, or vaccination filters to discover more shelter companions.</p>
+          <a href="{{ url_for('public.catalog') }}" class="btn btn-teal px-4">Show All Pets</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

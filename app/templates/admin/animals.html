@@ -1,0 +1,107 @@
+{% extends "base_admin.html" %}
+{% block title %}Manage Animals — PawsHome{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1" style="color: var(--ph-deep-teal);">Animal Records &amp; Medical Readiness</h1>
+    <p class="text-muted mb-0">{{ animals|length }} animal record(s) matching current view.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('admin.export_animals_csv') }}" class="btn btn-outline-teal btn-sm px-3">
+      <i class="bi bi-download me-1"></i>Export CSV
+    </a>
+    <a href="{{ url_for('admin.animal_create') }}" class="btn btn-coral btn-sm px-3">
+      <i class="bi bi-plus-lg me-1"></i>Add New Animal
+    </a>
+  </div>
+</div>
+
+<form method="get" class="ph-card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search by name, code (PH-001), or breed...">
+    </div>
+    <div class="col-md-3">
+      <select name="species" class="form-select form-select-sm">
+        <option value="">All Species</option>
+        {% for sp in species_choices %}
+          <option value="{{ sp }}" {% if species_filter == sp %}selected{% endif %}>{{ sp }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for st in animal_statuses %}
+          <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-teal btn-sm flex-grow-1">Filter</button>
+      <a href="{{ url_for('admin.animals') }}" class="btn btn-light border btn-sm">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="ph-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Pet</th>
+          <th>Traits</th>
+          <th>Branch &amp; Intake</th>
+          <th>Vaccination</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pet in animals %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <img src="{{ url_for('static', filename=pet.photo_path) }}" alt="{{ pet.name }}" class="rounded-3" style="width: 52px; height: 52px; object-fit: cover;">
+                <div>
+                  <div class="fw-bold" style="color: var(--ph-deep-teal);">{{ pet.name }} <span class="badge text-bg-light border small">{{ pet.pet_code }}</span></div>
+                  <div class="small text-muted">{{ pet.species }} &middot; {{ pet.breed }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="small">{{ pet.age_display }} &middot; {{ pet.gender }} &middot; {{ pet.size }}</td>
+            <td class="small">
+              <div>{{ pet.shelter_branch }}</div>
+              <div class="text-muted">{{ pet.intake_date.strftime('%d %b %Y') }}</div>
+            </td>
+            <td>
+              <div class="small fw-semibold">{{ pet.vaccination_status }}</div>
+              <a href="{{ url_for('admin.animal_vaccinations', animal_id=pet.id) }}" class="small text-decoration-none" style="color: var(--ph-teal);">
+                <i class="bi bi-clipboard2-pulse me-1"></i>{{ pet.vaccinations|length }} log(s)
+              </a>
+            </td>
+            <td>
+              <span class="ph-status-pill status-{{ pet.status|lower|replace(' ', '-') }}">{{ pet.status }}</span>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <a href="{{ url_for('public.pet_detail', animal_id=pet.id) }}" class="btn btn-sm btn-light border" title="Public Profile"><i class="bi bi-eye"></i></a>
+                <a href="{{ url_for('admin.animal_vaccinations', animal_id=pet.id) }}" class="btn btn-sm btn-outline-teal" title="Vaccination Logs"><i class="bi bi-clipboard2-pulse"></i></a>
+                <a href="{{ url_for('admin.animal_edit', animal_id=pet.id) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="{{ url_for('admin.animal_delete', animal_id=pet.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete" {% if pet.has_blocking_requests %}onclick="return confirm('This pet has active adoption requests and deletion will be blocked. Check anyway?')"{% else %}onclick="return confirm('Permanently remove {{ pet.name }}?')"{% endif %}>
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center py-4 text-muted">No animal profiles match the filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base_public.html" %}
+{% block title %}Adoption Success Stories — PawsHome{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="ph-card p-4 p-md-5 mb-4" style="background: linear-gradient(125deg, #fff5ed 0%, #e7f6f4 100%);">
+    <div class="row align-items-center g-3">
+      <div class="col-md-8">
+        <span class="ph-hero-badge mb-2"><i class="bi bi-hearts"></i> Forever Homes Found</span>
+        <h1 class="h2 fw-bold mb-2" style="color: var(--ph-deep-teal);">PawsHome Adoption Success Stories</h1>
+        <p class="text-muted mb-0">Every verified adoption unlocks space and veterinary care for the next rescued animal entering our shelters.</p>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <div class="display-5 fw-bold" style="color: var(--ph-coral);">{{ total_adopted }}</div>
+        <div class="small fw-semibold text-muted">Happy Adoptions Completed</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    {% for req in adopted_requests %}
+      <div class="col-md-6 col-lg-4">
+        <div class="ph-card h-100 overflow-hidden d-flex flex-column">
+          <div class="ph-pet-img-wrap">
+            <img src="{{ url_for('static', filename=req.animal.photo_path) }}" alt="{{ req.animal.name }}">
+            <span class="position-absolute top-0 start-0 m-2 ph-status-pill status-adopted">Forever Home</span>
+          </div>
+          <div class="p-4 flex-grow-1 d-flex flex-column">
+            <h2 class="h5 fw-bold mb-1" style="color: var(--ph-deep-teal);">{{ req.animal.name }}</h2>
+            <div class="small text-muted mb-2">{{ req.animal.species }} &middot; {{ req.animal.breed }} &middot; {{ req.animal.shelter_branch }}</div>
+            <p class="small mb-3">{{ req.admin_remarks or req.animal.description }}</p>
+            <div class="mt-auto pt-2 border-top d-flex justify-content-between small text-muted">
+              <span><i class="bi bi-person-heart me-1" style="color: var(--ph-coral);"></i>{{ req.adopter.full_name.split(' ')[0] }} ({{ req.adopter.city }})</span>
+              <span>{{ (req.reviewed_at or req.created_at).strftime('%b %Y') }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="ph-card p-5 text-center text-muted">No completed adoption stories recorded yet.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

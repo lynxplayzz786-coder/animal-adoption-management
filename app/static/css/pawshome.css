@@ -1,0 +1,349 @@
+/* PawsHome — Original Warm Shelter & Adoption Design System */
+:root {
+  --ph-coral: #e76f51;
+  --ph-coral-dark: #d15b3e;
+  --ph-coral-soft: #fdebe6;
+  --ph-deep-teal: #264653;
+  --ph-teal: #2a9d8f;
+  --ph-teal-soft: #e6f5f3;
+  --ph-amber: #f4a261;
+  --ph-gold: #e9c46a;
+  --ph-cream: #fffdf9;
+  --ph-sand: #faf4ec;
+  --ph-border: #ece2d6;
+  --ph-ink: #1f2d33;
+  --ph-muted: #5d6d74;
+  --ph-radius: 16px;
+  --ph-shadow: 0 10px 28px rgba(38, 70, 83, 0.08);
+}
+
+html,
+body {
+  background-color: var(--ph-cream);
+  color: var(--ph-ink);
+  font-family: "Segoe UI", "Nunito", system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+}
+
+.ph-brand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ph-deep-teal);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+}
+
+.ph-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--ph-coral), var(--ph-amber));
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  box-shadow: 0 4px 12px rgba(231, 111, 81, 0.3);
+}
+
+/* Public Top Navbar */
+.ph-navbar {
+  background-color: rgba(255, 253, 249, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--ph-border);
+}
+
+.ph-navbar .nav-link {
+  color: var(--ph-deep-teal);
+  font-weight: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ph-navbar .nav-link:hover,
+.ph-navbar .nav-link.active {
+  background-color: var(--ph-coral-soft);
+  color: var(--ph-coral-dark);
+}
+
+/* Buttons */
+.btn-coral {
+  background-color: var(--ph-coral);
+  border-color: var(--ph-coral);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.btn-coral:hover,
+.btn-coral:focus {
+  background-color: var(--ph-coral-dark);
+  border-color: var(--ph-coral-dark);
+  color: #fff;
+}
+
+.btn-teal {
+  background-color: var(--ph-teal);
+  border-color: var(--ph-teal);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.btn-teal:hover,
+.btn-teal:focus {
+  background-color: var(--ph-deep-teal);
+  border-color: var(--ph-deep-teal);
+  color: #fff;
+}
+
+.btn-outline-teal {
+  color: var(--ph-deep-teal);
+  border-color: var(--ph-teal);
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.btn-outline-teal:hover {
+  background-color: var(--ph-teal);
+  border-color: var(--ph-teal);
+  color: #fff;
+}
+
+/* Hero Section */
+.ph-hero {
+  background: radial-gradient(circle at 90% 15%, rgba(42, 157, 143, 0.14), transparent 40%),
+    radial-gradient(circle at 12% 82%, rgba(231, 111, 81, 0.15), transparent 44%),
+    linear-gradient(135deg, #fffaf3 0%, #fff2e8 100%);
+  border-bottom: 1px solid var(--ph-border);
+}
+
+.ph-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background-color: var(--ph-teal-soft);
+  color: var(--ph-deep-teal);
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.ph-search-pill {
+  background: #fff;
+  border: 1px solid var(--ph-border);
+  border-radius: 20px;
+  box-shadow: var(--ph-shadow);
+  padding: 0.65rem;
+}
+
+/* Cards & Pet Grid */
+.ph-card {
+  background: #fff;
+  border: 1px solid var(--ph-border);
+  border-radius: var(--ph-radius);
+  box-shadow: 0 4px 16px rgba(38, 70, 83, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ph-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--ph-shadow);
+}
+
+.ph-pet-img-wrap {
+  position: relative;
+  overflow: hidden;
+  border-top-left-radius: var(--ph-radius);
+  border-top-right-radius: var(--ph-radius);
+  background: var(--ph-sand);
+  aspect-ratio: 4 / 3;
+}
+
+.ph-pet-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ph-status-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.status-available {
+  background: #dff5ee;
+  color: #166c5d;
+}
+
+.status-pending-visit {
+  background: #fef3d6;
+  color: #966308;
+}
+
+.status-adopted {
+  background: #fdebe6;
+  color: #b84225;
+}
+
+.status-medical-care {
+  background: #e8eef4;
+  color: #2f5470;
+}
+
+.status-pending {
+  background: #fef3d6;
+  color: #966308;
+}
+
+.status-approved {
+  background: #dff5ee;
+  color: #166c5d;
+}
+
+.status-rejected {
+  background: #fde8e8;
+  color: #a62626;
+}
+
+.status-cancelled {
+  background: #eef1f3;
+  color: #53626a;
+}
+
+.ph-fav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ph-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+.ph-fav-btn.is-saved,
+.ph-fav-btn:hover {
+  color: var(--ph-coral);
+}
+
+/* Progress Stepper for Adopter Applications */
+.ph-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.ph-step {
+  text-align: center;
+  position: relative;
+}
+
+.ph-step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  margin: 0 auto 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eae4dc;
+  color: var(--ph-muted);
+}
+
+.ph-step.done .ph-step-dot {
+  background: var(--ph-teal);
+  color: #fff;
+}
+
+.ph-step.current .ph-step-dot {
+  background: var(--ph-coral);
+  color: #fff;
+}
+
+.ph-step.rejected .ph-step-dot {
+  background: #c93b3b;
+  color: #fff;
+}
+
+/* Teal Shelter Management Panel (Distinct from dark corporate dashboards) */
+.ph-admin-shell {
+  min-height: 100vh;
+  background: #f5f9f8;
+}
+
+.ph-admin-header {
+  background: linear-gradient(120deg, var(--ph-deep-teal) 0%, #1e5b63 60%, var(--ph-teal) 100%);
+  color: #fff;
+}
+
+.ph-admin-nav .nav-link {
+  color: rgba(255, 255, 255, 0.86);
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+}
+
+.ph-admin-nav .nav-link:hover,
+.ph-admin-nav .nav-link.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.ph-kpi-card {
+  background: #fff;
+  border: 1px solid #dfece9;
+  border-radius: var(--ph-radius);
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 4px 14px rgba(38, 70, 83, 0.05);
+}
+
+.ph-kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.ph-footer {
+  background: var(--ph-deep-teal);
+  color: rgba(255, 253, 249, 0.88);
+}
+
+.ph-footer a {
+  color: #f8d7be;
+  text-decoration: none;
+}
+
+.ph-footer a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.pagination .page-link {
+  color: var(--ph-deep-teal);
+  border-color: var(--ph-border);
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--ph-coral);
+  border-color: var(--ph-coral);
+  color: #fff;
+}

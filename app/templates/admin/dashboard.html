@@ -1,0 +1,188 @@
+{% extends "base_admin.html" %}
+{% block title %}Shelter Overview &amp; Analytics — PawsHome{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1" style="color: var(--ph-deep-teal);">Shelter Overview &amp; Analytics</h1>
+    <p class="text-muted mb-0">Live animal capacity, immunization readiness, and adoption outcomes across all branches.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('admin.animal_create') }}" class="btn btn-coral btn-sm px-3">
+      <i class="bi bi-plus-circle me-1"></i>Add Animal
+    </a>
+    <a href="{{ url_for('admin.export_animals_csv') }}" class="btn btn-outline-teal btn-sm px-3">
+      <i class="bi bi-download me-1"></i>Export Animals CSV
+    </a>
+    <a href="{{ url_for('admin.export_adoptions_csv') }}" class="btn btn-outline-teal btn-sm px-3">
+      <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export Adoptions CSV
+    </a>
+  </div>
+</div>
+
+<!-- 6 KPI Cards -->
+<div class="row g-3 mb-4">
+  {% set cards = [
+    ("Total Animals", kpis.total_animals, "bi-postcard-heart", "#e6f5f3", "#264653"),
+    ("Available Now", kpis.available_animals, "bi-heart-pulse", "#dff5ee", "#166c5d"),
+    ("Pending Reviews", kpis.pending_requests, "bi-hourglass-split", "#fef3d6", "#966308"),
+    ("Visits Scheduled", kpis.scheduled_visits, "bi-calendar2-check", "#e8eef4", "#2f5470"),
+    ("Adopted Pets", kpis.total_adopted, "bi-house-heart", "#fdebe6", "#e76f51"),
+    ("Adopters", kpis.total_adopters, "bi-people", "#f3edf7", "#5c3d75")
+  ] %}
+  {% for label, value, icon, bg, fg in cards %}
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="ph-kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small text-muted fw-semibold">{{ label }}</span>
+        <span class="ph-kpi-icon" style="background: {{ bg }}; color: {{ fg }}; width: 34px; height: 34px; font-size: 1rem;">
+          <i class="bi {{ icon }}"></i>
+        </span>
+      </div>
+      <div class="h3 fw-bold mb-0" style="color: var(--ph-deep-teal);">{{ value }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- 3 Chart.js Charts -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="ph-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3" style="color: var(--ph-deep-teal);">
+        <i class="bi bi-pie-chart-fill me-1" style="color: var(--ph-coral);"></i>Pets by Species
+      </h2>
+      <div style="height: 250px;">
+        <canvas id="speciesChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="ph-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3" style="color: var(--ph-deep-teal);">
+        <i class="bi bi-graph-up-arrow me-1" style="color: var(--ph-teal);"></i>Monthly Adoptions (Last 6 Months)
+      </h2>
+      <div style="height: 250px;">
+        <canvas id="monthlyChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="ph-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3" style="color: var(--ph-deep-teal);">
+        <i class="bi bi-bar-chart-fill me-1" style="color: var(--ph-amber);"></i>Application Outcomes Breakdown
+      </h2>
+      <div style="height: 250px;">
+        <canvas id="outcomesChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Action Queue -->
+<div class="ph-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-bold mb-0" style="color: var(--ph-deep-teal);">Active Screening &amp; Visit Queue</h2>
+    <a href="{{ url_for('admin.applications') }}" class="btn btn-sm btn-teal px-3">Open Full Queue</a>
+  </div>
+  {% if recent_pending %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Ref</th>
+            <th>Pet</th>
+            <th>Applicant</th>
+            <th>Home &amp; Visit Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in recent_pending %}
+            <tr>
+              <td class="fw-semibold">{{ req.request_ref }}</td>
+              <td>{{ req.animal.name }} <span class="text-muted small">({{ req.animal.pet_code }})</span></td>
+              <td>{{ req.adopter.full_name }} <span class="text-muted small">&middot; {{ req.adopter.city }}</span></td>
+              <td class="small">{{ req.residence_type }} &middot; {{ req.preferred_visit_date.strftime('%d %b %Y') }}</td>
+              <td><span class="ph-status-pill status-{{ req.status|lower }}">{{ req.status }}</span></td>
+              <td>
+                <a href="{{ url_for('admin.applications', status=req.status) }}" class="btn btn-sm btn-outline-teal py-0 px-2">Review</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">No pending or scheduled requests right now.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script>
+const payload = {{ chart_payload | tojson }};
+if (window.Chart) {
+  new Chart(document.getElementById('speciesChart'), {
+    type: 'doughnut',
+    data: {
+      labels: payload.species.labels,
+      datasets: [{
+        data: payload.species.data,
+        backgroundColor: ['#e76f51', '#2a9d8f', '#e9c46a', '#264653', '#f4a261'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'line',
+    data: {
+      labels: payload.monthly.labels,
+      datasets: [{
+        label: 'Completed Adoptions',
+        data: payload.monthly.data,
+        borderColor: '#2a9d8f',
+        backgroundColor: 'rgba(42, 157, 143, 0.16)',
+        fill: true,
+        tension: 0.32,
+        pointRadius: 4,
+        pointBackgroundColor: '#e76f51'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  new Chart(document.getElementById('outcomesChart'), {
+    type: 'bar',
+    data: {
+      labels: payload.outcomes.labels,
+      datasets: [{
+        label: 'Applications',
+        data: payload.outcomes.data,
+        backgroundColor: ['#f4a261', '#2a9d8f', '#e76f51', '#c94c4c', '#8d99ae'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+</script>
+{% endblock %}

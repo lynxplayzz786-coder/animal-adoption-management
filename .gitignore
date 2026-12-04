@@ -1,0 +1,44 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache & test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & local databases
+.env
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# User uploaded runtime files
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*
+
+# Unrelated template / reference samples kept locally only
+docs/example final report/
+docs/Presentable docx/
+docs/newppt_formate/
+docs/planning/
+docs/reports/LabMS_Final_Project_Report_BCA_29.docx
+docs/reports/PROJECT_SYNOPSIS_BCA_29.md
+docs/reports/project_report.md
+docs/reports/viva_qa.md
+docs/presentation/BCA_29_Final_Presentation.pptx
+docs/presentation/Mid-Term Format.pptx
+docs/presentation/SYNOPSIS_PPT_OUTLINE.md
+docs/diagrams/*.html

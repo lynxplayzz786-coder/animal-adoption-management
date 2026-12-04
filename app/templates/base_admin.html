@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shelter Console — PawsHome{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e76f51'/%3E%3Cpath d='M32 50s-16-9.8-16-21a9 9 0 0 1 16-5.7A9 9 0 0 1 48 29c0 11.2-16 21-16 21z' fill='%23fff'/%3E%3C/svg%3E">
+  <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/pawshome.css') }}" rel="stylesheet">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="ph-admin-shell d-flex flex-column">
+  <header class="ph-admin-header shadow-sm">
+    <div class="container py-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <a href="{{ url_for('admin.dashboard') }}" class="text-white text-decoration-none d-flex align-items-center gap-2">
+            <span class="ph-brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+            <div>
+              <div class="fw-bold fs-5 lh-1">PawsHome Console</div>
+              <small class="opacity-75">{{ current_user.role_label }}</small>
+            </div>
+          </a>
+        </div>
+
+        <ul class="nav ph-admin-nav gap-1">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+              <i class="bi bi-bar-chart-line me-1"></i>Overview
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint in ['admin.animals', 'admin.animal_create', 'admin.animal_edit', 'admin.animal_vaccinations'] %}active{% endif %}" href="{{ url_for('admin.animals') }}">
+              <i class="bi bi-postcard-heart me-1"></i>Animals
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.applications' %}active{% endif %}" href="{{ url_for('admin.applications') }}">
+              <i class="bi bi-clipboard2-check me-1"></i>Applications
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.users' %}active{% endif %}" href="{{ url_for('admin.users') }}">
+              <i class="bi bi-people me-1"></i>Users
+            </a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          <a href="{{ url_for('public.catalog') }}" class="btn btn-sm btn-outline-light rounded-pill px-3">
+            <i class="bi bi-globe2 me-1"></i>Public Site
+          </a>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-coral rounded-pill px-3">Sign Out</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container mt-3">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show rounded-4 shadow-sm mb-2" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="container py-4 flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="py-3 border-top bg-white text-muted small mt-auto">
+    <div class="container d-flex justify-content-between flex-wrap gap-2">
+      <span>PawsHome Shelter Administration &middot; Secure RBAC Session</span>
+      <span>Signed in as <strong>{{ current_user.email }}</strong></span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

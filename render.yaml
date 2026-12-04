@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: pawshome-adoption-portal
+    runtime: python
+    plan: free
+    buildCommand: "bash build.sh"
+    startCommand: "flask --app wsgi seed-data && exec gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: FLASK_APP
+        value: wsgi.py
+      - key: FLASK_ENV
+        value: production
+      - key: SHOW_DEMO_LOGIN
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      # Leave empty for instant zero-config demo (SQLite re-seeded on boot),
+      # or paste a Render PostgreSQL / external MySQL connection URI in Render Dashboard.
+      - key: DATABASE_URL
+        value: ""
+
+# Optional: to auto-provision Render Free PostgreSQL with this Blueprint,
+# uncomment the `databases:` block below and swap DATABASE_URL above to `fromDatabase:`:
+# databases:
+#   - name: pawshome-db
+#     plan: free

@@ -1,0 +1,39 @@
+<div class="ph-card ph-card-hover h-100 d-flex flex-column">
+  <div class="ph-pet-img-wrap">
+    <a href="{{ url_for('public.pet_detail', animal_id=pet.id) }}">
+      <img src="{{ url_for('static', filename=pet.photo_path) }}" alt="{{ pet.name }} - {{ pet.breed }}">
+    </a>
+    <span class="position-absolute top-0 start-0 m-2 ph-status-pill status-{{ pet.status|lower|replace(' ', '-') }}">
+      <i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i>{{ pet.status }}
+    </span>
+    {% if current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('adopter.toggle_favorite', animal_id=pet.id) }}" class="position-absolute top-0 end-0 m-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+        <button type="submit" class="ph-fav-btn {% if pet.id in favorite_ids %}is-saved{% endif %}" title="{% if pet.id in favorite_ids %}Remove from favorites{% else %}Save pet{% endif %}">
+          <i class="bi {% if pet.id in favorite_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+        </button>
+      </form>
+    {% endif %}
+  </div>
+  <div class="p-3 d-flex flex-column flex-grow-1">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+      <h3 class="h5 fw-bold mb-0">
+        <a href="{{ url_for('public.pet_detail', animal_id=pet.id) }}" class="text-decoration-none" style="color: var(--ph-deep-teal);">{{ pet.name }}</a>
+      </h3>
+      <span class="badge rounded-pill text-bg-light border text-muted">{{ pet.pet_code }}</span>
+    </div>
+    <p class="text-muted small mb-2">{{ pet.species }} &middot; {{ pet.breed }}</p>
+    <div class="d-flex flex-wrap gap-1 mb-3">
+      <span class="badge rounded-pill" style="background: var(--ph-sand); color: var(--ph-ink);">{{ pet.age_display }}</span>
+      <span class="badge rounded-pill" style="background: var(--ph-sand); color: var(--ph-ink);">{{ pet.gender }}</span>
+      <span class="badge rounded-pill" style="background: var(--ph-sand); color: var(--ph-ink);">{{ pet.size }}</span>
+    </div>
+    <div class="mt-auto pt-2 border-top d-flex align-items-center justify-content-between gap-2">
+      <span class="small fw-semibold" style="color: var(--ph-teal);">
+        <i class="bi bi-shield-check me-1"></i>{{ pet.vaccination_status }}
+      </span>
+      <a href="{{ url_for('public.pet_detail', animal_id=pet.id) }}" class="btn btn-sm btn-coral px-3">View Profile</a>
+    </div>
+  </div>
+</div>

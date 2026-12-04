@@ -1,0 +1,12 @@
+{% extends "base_public.html" %}
+{% block title %}Server Error — PawsHome{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="ph-card p-5 mx-auto" style="max-width: 540px;">
+    <div class="display-4 fw-bold" style="color: var(--ph-deep-teal);">500</div>
+    <h1 class="h4 fw-bold mt-2">Something Went Wrong</h1>
+    <p class="text-muted">Our shelter service ran into an unexpected hiccup. Please try again shortly.</p>
+    <a href="{{ url_for('public.index') }}" class="btn btn-coral px-4">Back to Homepage</a>
+  </div>
+</div>
+{% endblock %}

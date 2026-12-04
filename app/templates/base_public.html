@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PawsHome — Animal Adoption Management System{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e76f51'/%3E%3Cpath d='M32 50s-16-9.8-16-21a9 9 0 0 1 16-5.7A9 9 0 0 1 48 29c0 11.2-16 21-16 21z' fill='%23fff'/%3E%3C/svg%3E">
+  <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/pawshome.css') }}" rel="stylesheet">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-lg sticky-top ph-navbar py-2">
+    <div class="container">
+      <a class="ph-brand fs-4" href="{{ url_for('public.index') }}">
+        <span class="ph-brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+        <span>Paws<span style="color: var(--ph-coral);">Home</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="publicNavbar">
+        <ul class="navbar-nav me-auto ms-lg-4 gap-1">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'public.index' %}active{% endif %}" href="{{ url_for('public.index') }}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint in ['public.catalog', 'public.pet_detail'] %}active{% endif %}" href="{{ url_for('public.catalog') }}">Browse Pets</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'public.stories' %}active{% endif %}" href="{{ url_for('public.stories') }}">Success Stories</a>
+          </li>
+          {% if current_user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint and request.endpoint.startswith('adopter.') %}active{% endif %}" href="{{ url_for('adopter.dashboard') }}">My Adoptions</a>
+          </li>
+          {% endif %}
+        </ul>
+        <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+          {% if current_user.is_authenticated %}
+            {% if current_user.is_staff_or_admin %}
+              <a class="btn btn-teal btn-sm px-3" href="{{ url_for('admin.dashboard') }}">
+                <i class="bi bi-speedometer2 me-1"></i>Shelter Console
+              </a>
+            {% endif %}
+            <a class="btn btn-outline-teal btn-sm px-3" href="{{ url_for('auth.profile') }}">
+              <i class="bi bi-person-circle me-1"></i>{{ current_user.full_name.split(' ')[0] }}
+            </a>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-light border rounded-pill px-3">Sign Out</button>
+            </form>
+          {% else %}
+            <a class="btn btn-outline-teal btn-sm px-3" href="{{ url_for('auth.login') }}">Sign In</a>
+            <a class="btn btn-coral btn-sm px-3" href="{{ url_for('auth.register') }}">Adopt / Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container mt-3">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show rounded-4 shadow-sm mb-2" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="ph-footer py-4 mt-5">
+    <div class="container">
+      <div class="row g-4 align-items-center">
+        <div class="col-md-5">
+          <div class="fw-bold fs-5 text-white mb-1"><i class="bi bi-heart-fill text-warning me-2"></i>PawsHome Animal Shelter</div>
+          <p class="small mb-0 opacity-75">Connecting rescued animals across Khanna, Ludhiana &amp; Jalandhar with loving, verified forever homes.</p>
+        </div>
+        <div class="col-md-4 small">
+          <div class="fw-semibold text-white mb-1">Quick Links</div>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="{{ url_for('public.catalog') }}">Find a Pet</a>
+            <a href="{{ url_for('public.stories') }}">Adopted Stories</a>
+            <a href="{{ url_for('auth.login') }}">Portal Sign In</a>
+            <a href="{{ url_for('health_check') }}">System Health</a>
+          </div>
+        </div>
+        <div class="col-md-3 text-md-end small opacity-75">
+          <div>Group BCA_2 &middot; GGI Khanna</div>
+          <div>&copy; {{ current_year }} PawsHome Shelter Portal</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,115 @@
+{% extends "base_admin.html" %}
+{% block title %}Adoption Applications Queue — PawsHome{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1" style="color: var(--ph-deep-teal);">Adoption Screening &amp; Approval Queue</h1>
+    <p class="text-muted mb-0">Review home suitability, assign visit slots, or atomically finalize adoptions.</p>
+  </div>
+  <a href="{{ url_for('admin.export_adoptions_csv') }}" class="btn btn-outline-teal btn-sm px-3">
+    <i class="bi bi-download me-1"></i>Export Adoptions CSV
+  </a>
+</div>
+
+<ul class="nav nav-pills gap-2 mb-4">
+  {% for tab in ['All', 'Pending', 'Approved', 'Adopted', 'Rejected', 'Cancelled'] %}
+    <li class="nav-item">
+      <a class="nav-link rounded-pill {% if status_tab == tab %}active text-white{% else %}bg-white border text-dark{% endif %}"
+         {% if status_tab == tab %}style="background-color: var(--ph-deep-teal);"{% endif %}
+         href="{{ url_for('admin.applications', status=tab) }}">
+        {{ tab }} <span class="badge rounded-pill ms-1 {% if status_tab == tab %}text-bg-light{% else %}text-bg-secondary{% endif %}">{{ tab_counts[tab] }}</span>
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+
+<div class="d-flex flex-column gap-3">
+  {% for req in requests_list %}
+    <div class="ph-card p-4">
+      <div class="row g-3 align-items-start">
+        <div class="col-lg-4">
+          <div class="d-flex gap-3">
+            <img src="{{ url_for('static', filename=req.animal.photo_path) }}" alt="{{ req.animal.name }}" class="rounded-3" style="width: 72px; height: 72px; object-fit: cover;">
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="small fw-bold text-muted">{{ req.request_ref }}</span>
+                <span class="ph-status-pill status-{{ req.status|lower }}">{{ req.status }}</span>
+              </div>
+              <div class="fw-bold fs-5" style="color: var(--ph-deep-teal);">{{ req.animal.name }} <span class="small fw-normal text-muted">({{ req.animal.pet_code }})</span></div>
+              <div class="small text-muted">{{ req.animal.species }} &middot; Pet Status: <strong>{{ req.animal.status }}</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4 small">
+          <div class="fw-bold" style="color: var(--ph-deep-teal);">{{ req.adopter.full_name }}</div>
+          <div class="text-muted">{{ req.adopter.email }} &middot; {{ req.adopter.phone }} ({{ req.adopter.city }})</div>
+          <div class="mt-2">
+            <span class="badge text-bg-light border">{{ req.residence_type }}</span>
+            <span class="badge text-bg-light border">{{ req.household_members }} member(s)</span>
+            <span class="badge text-bg-light border">{{ 'Has Yard' if req.has_yard else 'No Yard' }}</span>
+            <span class="badge text-bg-light border">{{ 'Other Pets' if req.has_other_pets else 'No Other Pets' }}</span>
+          </div>
+          <div class="mt-2 text-muted"><strong>Preferred Visit:</strong> {{ req.preferred_visit_date.strftime('%d %b %Y') }}</div>
+          <div class="mt-1"><strong>Reason:</strong> {{ req.reason }}</div>
+        </div>
+
+        <div class="col-lg-4">
+          {% if req.status == 'Pending' %}
+            <form method="post" action="{{ url_for('admin.approve_application', req_id=req.id) }}" class="p-2 rounded-3 bg-light border mb-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="small fw-bold mb-1" style="color: var(--ph-teal);">Approve &amp; Schedule Visit</div>
+              <select name="visit_slot" class="form-select form-select-sm mb-2" required>
+                {% for slot in visit_slots %}
+                  <option value="{{ slot }}">{{ slot }}</option>
+                {% endfor %}
+              </select>
+              <input type="text" name="admin_remarks" class="form-control form-control-sm mb-2" placeholder="Optional visit instructions...">
+              <button type="submit" class="btn btn-teal btn-sm w-100">Approve &amp; Assign Slot</button>
+            </form>
+
+            <form method="post" action="{{ url_for('admin.reject_application', req_id=req.id) }}" class="p-2 rounded-3 border">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="input-group input-group-sm">
+                <input type="text" name="admin_remarks" class="form-control" placeholder="Required rejection reason..." required>
+                <button type="submit" class="btn btn-outline-danger">Reject</button>
+              </div>
+            </form>
+
+          {% elif req.status == 'Approved' %}
+            <div class="p-2 rounded-3 mb-2 small" style="background: var(--ph-teal-soft);">
+              <strong>Scheduled Slot:</strong> {{ req.visit_slot }}<br>
+              <strong>Remarks:</strong> {{ req.admin_remarks }}
+            </div>
+            <div class="d-flex flex-column gap-2">
+              <form method="post" action="{{ url_for('admin.finalize_adoption', req_id=req.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-coral btn-sm w-100" onclick="return confirm('Finalize adoption for {{ req.animal.name }}? Any other open Pending requests for {{ req.animal.name }} will be automatically closed.')">
+                  <i class="bi bi-check2-all me-1"></i>Finalize Adoption
+                </button>
+              </form>
+              <form method="post" action="{{ url_for('admin.reject_application', req_id=req.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="input-group input-group-sm">
+                  <input type="text" name="admin_remarks" class="form-control" placeholder="Reason if cancelling approval..." required>
+                  <button type="submit" class="btn btn-outline-danger">Reject</button>
+                </div>
+              </form>
+            </div>
+          {% else %}
+            <div class="p-3 rounded-3 bg-light small">
+              {% if req.visit_slot %}<div><strong>Visit Slot:</strong> {{ req.visit_slot }}</div>{% endif %}
+              <div><strong>Remarks:</strong> {{ req.admin_remarks or 'No additional remarks.' }}</div>
+              {% if req.reviewed_at %}
+                <div class="text-muted mt-1">Updated {{ req.reviewed_at.strftime('%d %b %Y') }}</div>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="ph-card p-5 text-center text-muted">No adoption applications in this tab.</div>
+  {% endfor %}
+</div>
+{% endblock %}

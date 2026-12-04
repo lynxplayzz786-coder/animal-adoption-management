@@ -1,0 +1,161 @@
+{% extends "base_public.html" %}
+{% block title %}PawsHome — Adopt a Loving Companion{% endblock %}
+{% block content %}
+<section class="ph-hero py-5">
+  <div class="container py-2">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="ph-hero-badge mb-3">
+          <i class="bi bi-stars"></i> Trusted Shelter &amp; Adoption Network &middot; Punjab
+        </span>
+        <h1 class="display-5 fw-bold mb-3" style="color: var(--ph-deep-teal);">
+          Give a Rescued Friend a <span style="color: var(--ph-coral);">Warm Forever Home</span>
+        </h1>
+        <p class="lead text-muted mb-4">
+          Browse verified dogs, cats, rabbits, birds, and guinea pigs with transparent vaccination records, easy visit scheduling, and zero manual paperwork.
+        </p>
+
+        <form method="get" action="{{ url_for('public.catalog') }}" class="ph-search-pill mb-3">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control border-0 shadow-none" placeholder="Name, breed, or color...">
+              </div>
+            </div>
+            <div class="col-md-4">
+              <select name="species" class="form-select border-0 bg-light rounded-pill">
+                <option value="">All Species</option>
+                {% for sp in species_choices %}
+                  <option value="{{ sp }}">{{ sp }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3 d-grid">
+              <button type="submit" class="btn btn-coral py-2">Search Pets</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2">
+          {% for sp in species_choices %}
+            <a href="{{ url_for('public.catalog', species=sp) }}" class="btn btn-sm bg-white border rounded-pill px-3 text-dark shadow-sm">
+              {{ sp }}s <span class="badge rounded-pill ms-1" style="background: var(--ph-teal-soft); color: var(--ph-deep-teal);">{{ species_counts.get(sp, 0) }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="ph-card p-4">
+          <div class="row g-3 text-center">
+            <div class="col-6">
+              <div class="p-3 rounded-4" style="background: var(--ph-coral-soft);">
+                <div class="h2 fw-bold mb-0" style="color: var(--ph-coral);">{{ stats.available_count }}</div>
+                <div class="small fw-semibold text-muted">Ready for Adoption</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-4" style="background: var(--ph-teal-soft);">
+                <div class="h2 fw-bold mb-0" style="color: var(--ph-teal);">{{ stats.adopted_count }}</div>
+                <div class="small fw-semibold text-muted">Happy Adoptions</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-4" style="background: var(--ph-sand);">
+                <div class="h2 fw-bold mb-0" style="color: var(--ph-deep-teal);">{{ stats.vaccinated_count }}</div>
+                <div class="small fw-semibold text-muted">Fully Vaccinated</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-4" style="background: #eef4f7;">
+                <div class="h2 fw-bold mb-0" style="color: var(--ph-deep-teal);">{{ stats.branches_count }}</div>
+                <div class="small fw-semibold text-muted">Shelter Branches</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <span class="text-uppercase small fw-bold" style="color: var(--ph-coral);">Meet Our Residents</span>
+      <h2 class="h3 fw-bold mb-0" style="color: var(--ph-deep-teal);">Featured Pets Waiting for You</h2>
+    </div>
+    <a href="{{ url_for('public.catalog') }}" class="btn btn-outline-teal px-4">
+      Explore All Pets <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+
+  <div class="row g-4">
+    {% for pet in featured_pets %}
+      <div class="col-md-6 col-lg-4">
+        {% include "public/_pet_card.html" %}
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="ph-card p-5 text-center text-muted">No featured pets right now. Check back soon!</div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="py-5" style="background: var(--ph-sand); border-top: 1px solid var(--ph-border); border-bottom: 1px solid var(--ph-border);">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="text-uppercase small fw-bold" style="color: var(--ph-teal);">Transparent Process</span>
+      <h2 class="h3 fw-bold" style="color: var(--ph-deep-teal);">How PawsHome Adoption Works</h2>
+    </div>
+    <div class="row g-3">
+      {% set steps = [
+        ("1", "bi-search-heart", "Browse & Shortlist", "Search pets freely by species, size, age, and vaccination status before creating an account."),
+        ("2", "bi-file-earmark-check", "Apply Online", "Share your home setup, yard availability, and preferred visit date in under two minutes."),
+        ("3", "bi-calendar2-check", "Shelter Meet & Greet", "Caretakers review suitability and assign a shelter visit slot to meet your chosen companion."),
+        ("4", "bi-house-heart", "Forever Home", "Complete adoption paperwork with digital medical records and bring your new family member home.")
+      ] %}
+      {% for num, icon, title, desc in steps %}
+      <div class="col-md-6 col-lg-3">
+        <div class="ph-card p-4 h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge rounded-circle p-2" style="background: var(--ph-coral); width: 32px; height: 32px;">{{ num }}</span>
+            <i class="bi {{ icon }} fs-4" style="color: var(--ph-teal);"></i>
+          </div>
+          <h3 class="h6 fw-bold" style="color: var(--ph-deep-teal);">{{ title }}</h3>
+          <p class="small text-muted mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if recent_stories %}
+<section class="container py-5">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+      <span class="text-uppercase small fw-bold" style="color: var(--ph-teal);">Forever Homes</span>
+      <h2 class="h3 fw-bold mb-0" style="color: var(--ph-deep-teal);">Recent Adoption Stories</h2>
+    </div>
+    <a href="{{ url_for('public.stories') }}" class="btn btn-sm btn-outline-teal px-3">All Stories</a>
+  </div>
+  <div class="row g-4">
+    {% for req in recent_stories %}
+      <div class="col-md-4">
+        <div class="ph-card p-3 h-100 d-flex align-items-center gap-3">
+          <img src="{{ url_for('static', filename=req.animal.photo_path) }}" alt="{{ req.animal.name }}" class="rounded-3" style="width: 84px; height: 84px; object-fit: cover;">
+          <div>
+            <span class="ph-status-pill status-adopted mb-1">Adopted</span>
+            <div class="fw-bold" style="color: var(--ph-deep-teal);">{{ req.animal.name }} &middot; {{ req.animal.breed }}</div>
+            <div class="small text-muted">Adopted by {{ req.adopter.full_name.split(' ')[0] }} in {{ req.adopter.city }}</div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
