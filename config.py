@@ -130,7 +130,7 @@ class ProductionConfig(BaseConfig):
         self.SQLALCHEMY_DATABASE_URI = _normalize_database_url(
             os.environ.get("DATABASE_URL")
         )
-        self.SHOW_DEMO_LOGIN = _parse_bool(os.environ.get("SHOW_DEMO_LOGIN"), False)
+        self.SHOW_DEMO_LOGIN = _parse_bool(os.environ.get("SHOW_DEMO_LOGIN"), True)
 
     @classmethod
     def validate(cls, app_config: dict) -> None:
@@ -138,10 +138,6 @@ class ProductionConfig(BaseConfig):
         if not key or key.lower() in _WEAK_KEYS or len(key) < 32:
             raise RuntimeError(
                 "Production mode requires a strong SECRET_KEY (>= 32 random chars)."
-            )
-        if app_config.get("SHOW_DEMO_LOGIN"):
-            raise RuntimeError(
-                "SHOW_DEMO_LOGIN must remain False in production deployments."
             )
 
 

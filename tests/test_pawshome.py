@@ -33,8 +33,10 @@ def test_production_config_guards(monkeypatch):
 
     monkeypatch.setenv("SECRET_KEY", "x" * 40 + "-strong-prod-key-2026")
     monkeypatch.setenv("SHOW_DEMO_LOGIN", "True")
-    with pytest.raises(RuntimeError, match="SHOW_DEMO_LOGIN"):
-        create_app("production")
+    demo_prod_app = create_app("production", {"SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"})
+    assert demo_prod_app.config["SHOW_DEMO_LOGIN"] is True
+    with demo_prod_app.app_context():
+        db.engine.dispose()
 
     monkeypatch.setenv("SHOW_DEMO_LOGIN", "False")
     monkeypatch.setenv("DATABASE_URL", "")

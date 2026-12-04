@@ -33,7 +33,7 @@ This project is pre-configured for **Render** via [`render.yaml`](render.yaml), 
 3. Under **Environment Variables**, set:
    - `FLASK_APP` = `wsgi.py`
    - `FLASK_ENV` = `production`
-   - `SHOW_DEMO_LOGIN` = `False`
+   - `SHOW_DEMO_LOGIN` = `True`
    - `SECRET_KEY` = *(click **Generate** or paste any 32+ character random string)*
    - `PYTHON_VERSION` = `3.12.8`
    - `DATABASE_URL` =
@@ -46,7 +46,7 @@ This project is pre-configured for **Render** via [`render.yaml`](render.yaml), 
 ## Database & Storage Notes
 
 - **Persistent Storage (Recommended for Real Data):** On Render's Free Web Service plan, local filesystem edits reset when the container restarts. Attach a **Render PostgreSQL** or external **MySQL** instance via `DATABASE_URL` to persist registrations, animals, vaccinations, and adoptions across restarts.
-- **Seeded Login Accounts (Since Demo Buttons Are Hidden in Production):**
+- **Seeded Demo Login Accounts (Also Available via Quick-Fill Buttons on `/auth/login`):**
   - **Shelter Admin:** `admin@pawshome.org` / `Admin@2026!` *(change immediately on `/auth/profile` after first login)*
   - **Shelter Staff:** `staff@pawshome.org` / `Staff@2026!`
   - **Sample Adopter:** `aarav.mehta@example.com` / `Adopter@2026!`

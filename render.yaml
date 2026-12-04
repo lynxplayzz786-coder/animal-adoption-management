@@ -14,7 +14,7 @@ services:
       - key: FLASK_ENV
         value: production
       - key: SHOW_DEMO_LOGIN
-        value: "False"
+        value: "True"
       - key: SECRET_KEY
         generateValue: true
       # Leave empty for instant zero-config demo (SQLite re-seeded on boot),
