@@ -28,6 +28,7 @@ Thumbs.db
 .vscode/
 .idea/
 ~$*
+*.zip
 
 # Unrelated template / reference samples kept locally only
 docs/example final report/

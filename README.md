@@ -10,6 +10,13 @@ A full-stack Flask web application designed to modernize shelter animal discover
 
 ## Quick Local Setup
 
+### 1-Click Auto Setup (Recommended for Sharing via ZIP)
+1. Extract the ZIP folder on the target PC (requires **Python 3.11+** installed).
+2. **Windows:** Double-click **`setup_and_run.bat`**
+   **macOS / Linux:** Run `bash setup_and_run.sh`
+   *(Automatically creates `.venv`, installs dependencies on first run, seeds `instance/pawshome.db`, starts Flask, and opens `http://127.0.0.1:5000` in your browser.)*
+
+### Manual Setup
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate  |  Linux/macOS: source .venv/bin/activate
